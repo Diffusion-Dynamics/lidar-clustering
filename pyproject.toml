@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lidar-clustering"
+version = "0.1.0"
+description = "Individual tree crown segmentation challenge on public airborne LiDAR (Aldeia da Mata, Portugal)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "scikit-image>=0.22",
+    "pillow>=10",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+notebooks = [
+    "jupyterlab>=4.0",
+    "ipykernel>=6.29",
+    "pandas>=2.1",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["starter*"]
+
+[tool.pytest.ini_options]
+testpaths = ["starter"]

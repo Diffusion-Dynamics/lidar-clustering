@@ -46,6 +46,29 @@ The problem, data, scoring and results are published openly so that the methods 
 
 The [challenge brief (PDF)](challenge-brief.pdf) is the long-form version of this page, with figures.
 
+## Getting started & workflow
+
+```bash
+git clone https://github.com/Diffusion-Dynamics/lidar-clustering.git && cd lidar-clustering
+# download the data release (see "Getting the data") into this folder, then:
+shasum -a 256 -c SHA256SUMS
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[notebooks,dev]"
+pytest
+```
+
+We follow a three-stage research workflow — start fast in Jupyter on `subset-village-1km/`, then graduate working methods to the reproducible pipeline:
+
+1. **Explore the data** — Open [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb) in JupyterLab (`jupyter lab`) to inspect the 1 m CHM, crown distributions, unlabelled canopy cells, and how the existing baseline behaves on the 0.25 m aerial photo.
+2. **Build & review your own baseline** — Work in [`notebooks/02_baseline.ipynb`](notebooks/02_baseline.ipynb) to implement a simple baseline from scratch and review it qualitatively against the aerial photo across three contrasting windows (*village*, *open olive grove*, *dense canopy*).
+3. **Migrate to the pipeline & benchmark** — Copy [`submissions/_template/`](submissions/_template/) to `submissions/<your-method>/`, move your function into `run.py` as `segment(chm, ndvi=None)`, and run:
+
+```bash
+python -m starter.benchmark --method submissions/<your-method>/run.py --data subset-village-1km
+```
+
+This writes `pred.tif` (EPSG:3763 GeoTIFF), `runtime.json`, `vs_baseline.json`, and a visual `review_sheet.png` to `outputs/<your-method>/`, and automatically runs `starter/evaluate.py` once Phase 1 reference crowns are present in `reference/`.
+
 ## Why this problem
 
 Individual-tree methods are mostly developed and benchmarked in temperate and boreal forests, often with denser LiDAR than national surveys provide.
@@ -94,20 +117,20 @@ The [brief](challenge-brief.pdf) has a longer list and the known weaknesses of t
 
 ## Evaluation
 
-```
-cd starter
-python evaluate.py --pred PRED.tif --reference ../reference/reference_crowns.geojson \
-                   --plots ../reference/plots.geojson --split test --out scores.json
+```bash
+python -m starter.evaluate --pred outputs/<name>/pred.tif \
+                           --reference reference/reference_crowns.geojson \
+                           --plots reference/plots.geojson --split test --out scores.json
 ```
 
-- **Prediction (`PRED.tif`):** an int32 crown-label GeoTIFF (0 = no crown) in EPSG:3763 that covers the plots. Writing it on the `data/chm_1m.tif` grid is simplest.
+- **Prediction (`PRED.tif`):** an int32 crown-label GeoTIFF (0 = no crown) in EPSG:3763 that covers the plots. Use `starter.save_labels_tif()` (or `python -m starter.benchmark`) to write one directly on the `chm_1m.tif` grid.
 - **How cells are assigned:** a cell belongs to a crown or plot when its centre is inside the polygon.
 - **Crowns cut by a plot edge:** a predicted crown counts in a plot only if at least half of its cells lie inside it.
 - **Matching:** crowns are matched one to one at **IoU ≥ 0.5**. Counts are pooled per stratum, per split and overall.
 - **Reported metrics:** precision, recall, F1, mean IoU of matched crowns, and split and merged crown counts. Also report runtime and peak memory.
-- **Primary score:** F1 on the `test` split, overall and per stratum.
+- **Primary score:** F1 on the `test` split, overall and per stratum. Until Phase 1 reference crowns exist, use `review_sheet.png` for qualitative visual review alongside diagnostic baseline diffs (`vs_baseline.json`).
 
-`python test_evaluate.py` checks the scorer on synthetic scenes.
+`pytest` (or `python starter/test_evaluate.py`) checks the scorer and GeoTIFF helpers on synthetic scenes.
 
 Reference schema (GeoJSON, EPSG:3763):
 
@@ -133,19 +156,6 @@ Scored on the `test` plots once Phase 1 is complete.
 | Baseline: seeded region growing | Diffusion Dynamics | pending reference set | | | | ~25 s | [`baseline/`](baseline/) |
 
 Submissions go in `submissions/<name>/`, as described in [submissions/README.md](submissions/README.md).
-
-## Quick start
-
-```
-git clone https://github.com/Diffusion-Dynamics/lidar-clustering.git && cd lidar-clustering
-# download the data release (see "Getting the data") into this folder, then:
-shasum -a 256 -c SHA256SUMS
-cd starter && python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
-python example_compare.py ../subset-village-1km     # three watershed variants versus the baseline
-python test_evaluate.py                              # scorer self-test
-```
-
-`example_compare.py` reports agreement with the baseline (IoU matching, split and merge counts, adjusted Rand index on shared cells, coverage). Each method takes well under a second on the village subset. Agreement is a diagnostic, not a score.
 
 ## Getting the data
 
@@ -253,13 +263,14 @@ Section 2 of the brief gives the full rules and figures.
 
 | Folder | Contents |
 |---|---|
+| `notebooks/` | Guided Jupyter notebooks for Stage 1 EDA (`01_eda.ipynb`) and Stage 2 baseline prototyping (`02_baseline.ipynb`). |
+| `starter/` | Installable Python kit: loaders, GeoTIFF writer & metrics (`crowns.py`), plotting (`viz.py`), pipeline runner (`benchmark.py`), official scorer (`evaluate.py`, `test_evaluate.py`), and a reference watershed comparison (`example_compare.py`). |
+| `submissions/` | Stage 3 graduated methods (`_template/` to get started), runtime logs, and scores. |
 | `data/`, `subset-village-1km/` | Data files (from the release; not in Git) and the parish boundary. |
-| `starter/` | Loaders and metrics (`crowns.py`), the scorer (`evaluate.py`, `test_evaluate.py`) and an example comparison (`example_compare.py`). |
-| `baseline/` | The baseline algorithm and how to run it. |
+| `baseline/` | The original Node.js baseline algorithm and how to run it. |
 | `reference/` | Phase 1 output: plots, reference crowns, protocol. |
-| `submissions/` | Phase 2 and 3 methods and scores. |
 | `assets/` | Logo and README figures. |
-| `.github/workflows/` | CI: the scorer self-tests run on every push. |
+| `.github/workflows/` | CI: unit tests run on every push and pull request. |
 | `tools/` | The scripts that built the data release from the upstream processing project. Kept for provenance; they do not run on their own here. |
 
 ## Licence and credit

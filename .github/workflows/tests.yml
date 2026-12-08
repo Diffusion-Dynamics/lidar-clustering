@@ -16,8 +16,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install
-        run: pip install numpy pillow
-      - name: Scorer and metric self-tests
-        working-directory: starter
-        run: python test_evaluate.py
+      - name: Install package and test tools
+        run: pip install -e ".[dev]"
+      - name: Run unit tests
+        run: pytest

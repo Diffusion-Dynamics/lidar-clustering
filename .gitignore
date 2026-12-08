@@ -8,9 +8,14 @@
 /subset-village-1km/*.npy
 /subset-village-1km/example_results.json
 
-# Python / OS
+# Generated experiment & benchmark outputs
+/outputs/
+
+# Python / OS / Notebooks
 __pycache__/
 *.py[cod]
+*.egg-info/
 .venv/
+.pytest_cache/
 .DS_Store
 .ipynb_checkpoints/

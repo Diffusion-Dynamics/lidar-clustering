@@ -1,3 +1,4 @@
+# Core dependencies (prefer `pip install -e ".[notebooks,dev]"` from the repo root)
 numpy>=1.26
 scipy>=1.11
 scikit-image>=0.22

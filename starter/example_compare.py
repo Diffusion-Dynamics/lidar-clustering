@@ -1,67 +1,148 @@
-"""Kick-off example: run two simple alternatives on the village subset and compare them with the baseline.
+"""Reference example: run three watershed variants on the village subset and compare with the baseline.
 
-    pip install -r requirements.txt
-    python example_compare.py ../subset-village-1km
+    python -m starter.example_compare subset-village-1km
 
-Agreement with the baseline is NOT accuracy: neither the baseline nor these alternatives have been checked
-against verified trees. Use this to learn the data and the metrics, then build reference crowns (see brief).
+Agreement with the baseline is NOT accuracy: neither the baseline nor these alternatives have been
+checked against verified trees. If you are onboarding onto this repo, try building your own baseline
+in ``notebooks/02_baseline.ipynb`` before reading these implementations.
 """
-import json, sys, time
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
 from pathlib import Path
+
 import numpy as np
 from scipy import ndimage as ndi
 from skimage.feature import peak_local_max
 from skimage.segmentation import watershed
-from crowns import load_rasters, match, adjusted_rand, coverage, crown_table, relabel
+
+try:
+    from starter.crowns import adjusted_rand, coverage, crown_table, load_rasters, match, relabel
+except ImportError:  # Allows running via `cd starter && python example_compare.py`
+    from crowns import adjusted_rand, coverage, crown_table, load_rasters, match, relabel
 
 
-def watershed_fixed(chm, sigma=1.0, min_distance=3, min_height=3.0, mask_height=2.0, min_area=4):
-    """Marker-controlled watershed on an inverted, Gaussian-smoothed CHM with a fixed peak spacing."""
-    h = np.nan_to_num(chm, nan=0.0)
-    s = ndi.gaussian_filter(h, sigma)
-    mask = h >= mask_height
-    peaks = peak_local_max(s, min_distance=min_distance, threshold_abs=min_height, labels=mask.astype(int), exclude_border=False)
-    markers = np.zeros(h.shape, 'int32'); markers[tuple(peaks.T)] = np.arange(1, len(peaks) + 1)
-    lab = watershed(-s, markers, mask=mask)
-    area = np.bincount(lab.ravel()); lab[area[lab] < min_area] = 0
-    return relabel(lab)
+def watershed_fixed(
+    chm: np.ndarray,
+    sigma: float = 1.0,
+    min_distance: int = 3,
+    min_height: float = 3.0,
+    mask_height: float = 2.0,
+    min_area: int = 4,
+) -> np.ndarray:
+    """Marker-controlled watershed on an inverted, Gaussian-smoothed CHM with fixed peak spacing."""
+    height = np.nan_to_num(chm, nan=0.0)
+    smooth = ndi.gaussian_filter(height, sigma)
+    mask = height >= mask_height
+    peaks = peak_local_max(
+        smooth,
+        min_distance=min_distance,
+        threshold_abs=min_height,
+        labels=mask.astype(int),
+        exclude_border=False,
+    )
+    markers = np.zeros(height.shape, dtype="int32")
+    markers[tuple(peaks.T)] = np.arange(1, len(peaks) + 1)
+    labels = watershed(-smooth, markers, mask=mask)
+    area = np.bincount(labels.ravel())
+    labels[area[labels] < min_area] = 0
+    return relabel(labels)
 
 
-def watershed_variable(chm, sigma=1.0, min_height=3.0, mask_height=2.0, min_area=4):
-    """Height-dependent peak window (taller trees -> wider exclusion), mimicking the baseline's seed rule."""
-    h = np.nan_to_num(chm, nan=0.0); s = ndi.gaussian_filter(h, sigma); mask = h >= mask_height
-    cand = peak_local_max(s, min_distance=1, threshold_abs=min_height, labels=mask.astype(int), exclude_border=False)
-    cand = cand[np.argsort(-s[tuple(cand.T)])]
-    kept, taken = [], np.zeros(h.shape, bool)
-    for y, x in cand:
+def watershed_variable(
+    chm: np.ndarray,
+    sigma: float = 1.0,
+    min_height: float = 3.0,
+    mask_height: float = 2.0,
+    min_area: int = 4,
+) -> np.ndarray:
+    """Height-dependent peak window (taller trees -> wider exclusion), mimicking the baseline seed rule."""
+    height = np.nan_to_num(chm, nan=0.0)
+    smooth = ndi.gaussian_filter(height, sigma)
+    mask = height >= mask_height
+    candidates = peak_local_max(
+        smooth,
+        min_distance=1,
+        threshold_abs=min_height,
+        labels=mask.astype(int),
+        exclude_border=False,
+    )
+    candidates = candidates[np.argsort(-smooth[tuple(candidates.T)])]
+
+    kept: list[tuple[int, int]] = []
+    taken = np.zeros(height.shape, dtype=bool)
+    for y, x in candidates:
         if taken[y, x]:
             continue
-        r = int(round(np.clip(1 + 0.18 * s[y, x], 3, 6)))
-        kept.append((y, x)); taken[max(0, y - r):y + r + 1, max(0, x - r):x + r + 1] = True
-    markers = np.zeros(h.shape, 'int32')
-    for i, (y, x) in enumerate(kept, 1):
-        markers[y, x] = i
-    lab = watershed(-s, markers, mask=mask)
-    area = np.bincount(lab.ravel()); lab[area[lab] < min_area] = 0
-    return relabel(lab)
+        radius = int(round(np.clip(1 + 0.18 * smooth[y, x], 3, 6)))
+        kept.append((int(y), int(x)))
+        taken[max(0, y - radius) : y + radius + 1, max(0, x - radius) : x + radius + 1] = True
+
+    markers = np.zeros(height.shape, dtype="int32")
+    for idx, (y, x) in enumerate(kept, start=1):
+        markers[y, x] = idx
+
+    labels = watershed(-smooth, markers, mask=mask)
+    area = np.bincount(labels.ravel())
+    labels[area[labels] < min_area] = 0
+    return relabel(labels)
 
 
-def main(folder):
-    chm, base, ndvi, origin = load_rasters(folder)
-    print(f'grid {chm.shape}, origin {origin}, canopy cells {int(np.isfinite(chm).sum())}, baseline crowns {len(np.unique(base)) - 1}')
-    results = {'baseline': {'crowns': int(len(np.unique(base)) - 1), 'coverage_2m': coverage(base, chm)}}
-    print('baseline', results['baseline'])
-    for name, fn in [('watershed_fixed_md3', lambda c: watershed_fixed(c, min_distance=3)),
-                     ('watershed_fixed_md5', lambda c: watershed_fixed(c, min_distance=5)),
-                     ('watershed_variable', watershed_variable)]:
-        t = time.time(); lab = fn(chm); dt = time.time() - t
-        area, height = crown_table(lab, chm)
-        m = match(lab, base); m['ari_shared_cells'] = adjusted_rand(lab, base); m['coverage_2m'] = coverage(lab, chm)
-        m.update(seconds=round(dt, 2), median_area_m2=float(np.median(area)), median_height_m=float(np.median(height)))
-        results[name] = m; np.save(Path(folder) / f'pred_{name}.npy', lab)
-        print(name, json.dumps({k: round(v, 3) if isinstance(v, float) else v for k, v in m.items()}))
-    (Path(folder) / 'example_results.json').write_text(json.dumps(results, indent=2))
+def main(argv: list[str] | None = None) -> dict:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", nargs="?", default="subset-village-1km", help="Input data folder")
+    parser.add_argument(
+        "--out",
+        default="outputs/example_compare",
+        help="Output directory for predictions and example_results.json (default: outputs/example_compare)",
+    )
+    args = parser.parse_args(argv)
+
+    chm, base, _, origin = load_rasters(args.folder)
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    print(
+        f"grid {chm.shape}, origin {origin}, canopy cells {int(np.isfinite(chm).sum())}, "
+        f"baseline crowns {len(np.unique(base)) - 1}"
+    )
+    results = {
+        "baseline": {
+            "crowns": int(len(np.unique(base)) - 1),
+            "coverage_2m": coverage(base, chm),
+        }
+    }
+    print("baseline", results["baseline"])
+
+    methods = [
+        ("watershed_fixed_md3", lambda c: watershed_fixed(c, min_distance=3)),
+        ("watershed_fixed_md5", lambda c: watershed_fixed(c, min_distance=5)),
+        ("watershed_variable", watershed_variable),
+    ]
+    for name, fn in methods:
+        t0 = time.perf_counter()
+        labels = fn(chm)
+        dt = time.perf_counter() - t0
+        area, height = crown_table(labels, chm)
+        metrics = match(labels, base)
+        metrics["ari_shared_cells"] = adjusted_rand(labels, base)
+        metrics["coverage_2m"] = coverage(labels, chm)
+        metrics.update(
+            seconds=round(dt, 2),
+            median_area_m2=float(np.median(area)),
+            median_height_m=float(np.median(height)),
+        )
+        results[name] = metrics
+        np.save(out_dir / f"pred_{name}.npy", labels)
+        print(name, json.dumps({k: round(v, 3) if isinstance(v, float) else v for k, v in metrics.items()}))
+
+    (out_dir / "example_results.json").write_text(json.dumps(results, indent=2))
+    return results
 
 
-if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else '../subset-village-1km')
+if __name__ == "__main__":
+    main(sys.argv[1:])
