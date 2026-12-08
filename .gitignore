@@ -1,0 +1,16 @@
+# Large data files are distributed separately (see README: Getting the data); checksums stay tracked.
+/data/*.csv
+/data/*.tif
+/subset-village-1km/*.csv
+/subset-village-1km/*.tif
+/subset-village-1km/*.jpg
+/subset-village-1km/*.jgw
+/subset-village-1km/*.npy
+/subset-village-1km/example_results.json
+
+# Python / OS
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+.ipynb_checkpoints/

@@ -1,0 +1,428 @@
+{
+  "package": "Aldeia da Mata crown-segmentation side quest",
+  "built": "2026-12-08",
+  "datasetVersion": "parish-v1-6c651346-d4efb25b-8966915c",
+  "crs": "EPSG:3763",
+  "gridBounds": [
+    28572,
+    -44804,
+    39124,
+    -36420
+  ],
+  "gridSize": [
+    10552,
+    8384
+  ],
+  "cellSizeMetres": 1,
+  "villageSubsetBounds": [
+    34250,
+    -40750,
+    35250,
+    -39750
+  ],
+  "rows": {
+    "canopy_cells": 14623653,
+    "points_sample": 7323951,
+    "crowns_baseline": 250323,
+    "village_canopy_cells": 355175,
+    "village_points_sample": 151771,
+    "village_crowns_baseline": 6329
+  },
+  "statistics": {
+    "canopyCells": 14623653,
+    "labelledCells": 7976898,
+    "unlabelledCells": 6646755,
+    "unlabelledBelow2m": 5398179,
+    "unlabelledAbove2m": 1248576,
+    "crowns": 250323,
+    "heightQuantiles": {
+      "0.05": 3.66,
+      "0.25": 5.49,
+      "0.5": 8.09,
+      "0.75": 12.88,
+      "0.95": 17.19
+    },
+    "areaQuantiles": {
+      "0.05": 7.0,
+      "0.25": 16.0,
+      "0.5": 27.0,
+      "0.75": 42.0,
+      "0.95": 74.0
+    },
+    "areaMax": 305,
+    "flags": {
+      "sparse": 13807,
+      "touching": 187909,
+      "edge": 2737
+    },
+    "heightBins": {
+      "3-5": 49139,
+      "5-10": 105016,
+      "10-15": 62044,
+      "15-20": 32012,
+      "20+": 2112
+    },
+    "villageCrowns": 6329,
+    "villageCells": 355175
+  },
+  "canopyHash": "6c6513465eb2859035772c5204e727d06b808bd6795e0a6d15061f22eba9ddf3",
+  "baselineAlgorithmSha256": "8f153200782d6244e0e3f4d5032b66fd700f32c88441f7a7bddb602a2ae6e6ae",
+  "sourceProvenance": "docs/aldeia-da-mata/data/vegetation-parish-provenance.json in the project repository",
+  "method": "All hierarchy levels from 60 cached DGT source files; classes 3\u20135; heights normalized against existing CAOP2025-masked 0.5 m ground tiles; accepted height 0.1\u201360 m; highest measured return per 1 m cell; no canopy gap filling. Display uses one selected measured return per 1 m horizontal/1 m height voxel with deterministic 1-in-5 voxel sampling. Crowns are segmented globally before 250 m packaging, so no source or display tile seams split a crown. Global uint32 IDs are shared by all tile members and the parish overview. Sparse global segmentation uses the same height-dependent seeds and growing criteria as the village algorithm, with 32-bit labels and a compact priority heap. Radius <=12 m; >=4 occupied canopy cells per retained crown.",
+  "ndvi": "Exploratory (NIR-red)/(NIR+red) from 8-bit DGT viewer colours. Reflectance calibration and exact photography dates unverified. Mask zero/saturated channels and sums <20; preserve negative ratios. Crown median uses one valid value per occupied 1 m canopy cell. Missing medians excluded from active filtering. No tree-health interpretation.",
+  "limitations": "Estimated crowns may merge or split. Understory trees hidden by a taller canopy may be missed. Boundary flags mark peaks within 12 m of the CAOP boundary. IDs are deterministic for this parish dataset and differ from the earlier village-only IDs.",
+  "exportScripts": [
+    "scripts/export-crown-clustering-dataset.cjs",
+    "scripts/build-crown-clustering-package.py",
+    "scripts/build-crown-clustering-aerial.py",
+    "scripts/build-crown-clustering-brief.py"
+  ],
+  "source": "https://portugal3d.dgterritorio.gov.pt/continente/crato",
+  "licence": "CC BY 4.0, Dire\u00e7\u00e3o-Geral do Territ\u00f3rio",
+  "villageAerial2025": {
+    "source": "https://cartografia.dgterritorio.gov.pt/wms/ortos2025",
+    "layer": "Ortos2025-RGB",
+    "version": "ortos2025-d19b3908c2cd7f73",
+    "acquisitionNote": "2025 national orthophotography. Parish falls in Lote 3; published lot acquisition range 26 April to 15 July 2025; exact photo dates at individual locations not established.",
+    "attribution": "Informa\u00e7\u00e3o geogr\u00e1fica cedida pela Dire\u00e7\u00e3o-Geral do Territ\u00f3rio",
+    "licence": "CC BY 4.0",
+    "bounds": [
+      34250,
+      -40750,
+      35250,
+      -39750
+    ],
+    "resolution": 0.25,
+    "size": [
+      4000,
+      4000
+    ],
+    "tiles": [
+      {
+        "id": "0/267/-311",
+        "sha256": "97b3668caf3da3efe1a4b2946a8246dd00e23e2792a13245720863f82e2293a0"
+      },
+      {
+        "id": "0/267/-312",
+        "sha256": "59e460cd0af30d8c0b298486e0ea54b740ad0c42d9703e9ebc0f658b5f6820f5"
+      },
+      {
+        "id": "0/267/-313",
+        "sha256": "521b0a84e81a6549e7ddff9882276f508b44ec3943dfaeb0808710cf7c8a55b0"
+      },
+      {
+        "id": "0/267/-314",
+        "sha256": "407878e5e9fd418efb02efd2ffc55cb2de9eb6afeaa31398a3bd1c20ec72f090"
+      },
+      {
+        "id": "0/267/-315",
+        "sha256": "520f7cfdd090f0b66d60017b81f0d4a47f505fd14e354507601911443aa4668b"
+      },
+      {
+        "id": "0/267/-316",
+        "sha256": "672f2bc95ed939c144c43b56884f0080d7a4f25a6a0c339a4b380159b3f866c6"
+      },
+      {
+        "id": "0/267/-317",
+        "sha256": "7df7787ef90e692ec00d6f2ab59c4b460e94cdd2e0ff09f89fdb111dd8fad4fd"
+      },
+      {
+        "id": "0/267/-318",
+        "sha256": "a8f337fdafba6e5c2ebf101729a0b992a4961af9b2c6a8a69f6fc93a1aa579b2"
+      },
+      {
+        "id": "0/267/-319",
+        "sha256": "946fdbfec37f42cb049a5ee8161f743226f519e918bb283324cf30eecaf10e64"
+      },
+      {
+        "id": "0/268/-311",
+        "sha256": "f64e30aed4d0d4aa6f6b8f6e56ee845d45cbb5559d1c47d32660b2a554566f20"
+      },
+      {
+        "id": "0/268/-312",
+        "sha256": "86476ff369411d50f32e81c23fabced0548b2ed2a387ee053f4ff7498d36d6be"
+      },
+      {
+        "id": "0/268/-313",
+        "sha256": "8409dd09a775f8acb823c67d6bd7551cee923d012212d99450f6151f3a4a9afd"
+      },
+      {
+        "id": "0/268/-314",
+        "sha256": "93c7fda1577aab1e82fa69ab621d5e4bafeae0d9099a22a4916c8b21c3c74b8b"
+      },
+      {
+        "id": "0/268/-315",
+        "sha256": "a55a1d4ea03516095ba8d027e8bf6ec355aa49ed0352f41bd4edbdc7f763deb3"
+      },
+      {
+        "id": "0/268/-316",
+        "sha256": "c64ab042ed93320e87b79a80e231e97bbcfd32234faf45794cc44799338689ce"
+      },
+      {
+        "id": "0/268/-317",
+        "sha256": "42d9d9c9ef65db71bc65cce1c1c5573df079e2574fd0c8bf1d4d92d4190aa8a5"
+      },
+      {
+        "id": "0/268/-318",
+        "sha256": "a113f8eb3fd34d049863b96a5edb410e3d3de2b4f22d45a832dc4b6b964941d2"
+      },
+      {
+        "id": "0/268/-319",
+        "sha256": "a634efd0a5e15921776aeddbb0b67b85257d8927d08de1b82245187a7ce1fc05"
+      },
+      {
+        "id": "0/269/-311",
+        "sha256": "6105a7313f1e7186210f4633f87c403f164ef6a84a287711c36c86ff2fb88f2f"
+      },
+      {
+        "id": "0/269/-312",
+        "sha256": "f2436b958f8d7cb43003b9922a4facd31843ed25c061072acd44a22a263f845a"
+      },
+      {
+        "id": "0/269/-313",
+        "sha256": "360fd2364e2cf9dd7f26b8cb4fc1b19b1c61131a9e250754848748f115e54975"
+      },
+      {
+        "id": "0/269/-314",
+        "sha256": "cecdf3f3174d12084eb8a646308203433a3c431803a14807f7c504ec3ea341eb"
+      },
+      {
+        "id": "0/269/-315",
+        "sha256": "9231778a78fb4b135fc78806d60879adfce726c68ff7495e54ed3b67979da0e9"
+      },
+      {
+        "id": "0/269/-316",
+        "sha256": "9be8b11b3f9837e5986c5f1876f1487cef8d025470555d0f521ac36688b2cb7a"
+      },
+      {
+        "id": "0/269/-317",
+        "sha256": "e300826becf4bf11deb28cf3e3d8a98432e4c551e4d8676442e2ac22e299e2b2"
+      },
+      {
+        "id": "0/269/-318",
+        "sha256": "929f72640bba5aab64c0a3adae9b97656f0fd6f3bb197bd8d6319477ad58a906"
+      },
+      {
+        "id": "0/269/-319",
+        "sha256": "20fa694b1594bdbf104c8132c79051e9aca00caa5dfa1081343c9a66e91732a0"
+      },
+      {
+        "id": "0/270/-311",
+        "sha256": "4142d56bc7c06f77704cbb06fa1c92e6c385e543acea03722161564625251abb"
+      },
+      {
+        "id": "0/270/-312",
+        "sha256": "96f6692f2e83edde474667ebb79e0449393ce62505a2c3b074816f20c47a73ed"
+      },
+      {
+        "id": "0/270/-313",
+        "sha256": "37888e3a62270eefd9fe94f0708c1501cf6776d965434342c221dcbe5a9dec93"
+      },
+      {
+        "id": "0/270/-314",
+        "sha256": "28bec697bdf194ecc291fc361b7ddf31b1585976ccdac00a8763cdeffc26fbf8"
+      },
+      {
+        "id": "0/270/-315",
+        "sha256": "3bfe0c4a85bcacfef6063bd308e0329e666c7bf923a75be3ae6fb342b92bd376"
+      },
+      {
+        "id": "0/270/-316",
+        "sha256": "7c90092f237bdb87a662962e9cae9a5d97fe52a9917fd2840ee4a80a74c3c893"
+      },
+      {
+        "id": "0/270/-317",
+        "sha256": "6b8a862b98d53d6f451d57057d59f497c87e802f6afd58f953e5753022834f17"
+      },
+      {
+        "id": "0/270/-318",
+        "sha256": "96ecaacedaa24bfaa28fa756d94babbef2ec330ac4b0963397365bedd6cf025a"
+      },
+      {
+        "id": "0/270/-319",
+        "sha256": "ef326d0f1ac273c9bad94596f9e7232761f34703c852ec4d1666215de3f72f9a"
+      },
+      {
+        "id": "0/271/-311",
+        "sha256": "e8ce5ebd6f4eaccd99b13c3aa93d8d608e2311f50da607eb4c3b5e8444f9f18b"
+      },
+      {
+        "id": "0/271/-312",
+        "sha256": "0eaba3e0a4f35d358f5b5279baf2a85f00dc065127961b5ce4f5fc34b9618342"
+      },
+      {
+        "id": "0/271/-313",
+        "sha256": "78ef4b1cdf0eb44ae00add54cb71a6f8e3c25b21369937d4f92a6d3d7e631011"
+      },
+      {
+        "id": "0/271/-314",
+        "sha256": "a94606f1f3a6773df673bb9a695801bdb13c4e3d797f5fe166a849bc80474cab"
+      },
+      {
+        "id": "0/271/-315",
+        "sha256": "817d5d11dcc3ac3e3509e1a1925a5ba85addfeeecd7e06677c3fe48343a9088b"
+      },
+      {
+        "id": "0/271/-316",
+        "sha256": "26e1ddb93b457c9bd75bac77b8f2a2ddce88bc502037fbe415b823c192d3451d"
+      },
+      {
+        "id": "0/271/-317",
+        "sha256": "f93790da66a92876f1bffac23c2563c4bcab9ef7910ae85e5f73949ae658518c"
+      },
+      {
+        "id": "0/271/-318",
+        "sha256": "04492b4fad088e115c6ca14c99a77d497a9f2d8945d74eddb8a5a348c9764d69"
+      },
+      {
+        "id": "0/271/-319",
+        "sha256": "1eee388c2ae68966f95267e4707d512f8c3e0fcf516907a5a36a37e60dfb357d"
+      },
+      {
+        "id": "0/272/-311",
+        "sha256": "9f4b35f7a01b3a8d57e6a8ed7963813e13bf4c1e49cbaa162cd484c1222c29f7"
+      },
+      {
+        "id": "0/272/-312",
+        "sha256": "4cfb4bffa8883625730334c31648a6ca6871399f0469952384ffbb15f6c4dff0"
+      },
+      {
+        "id": "0/272/-313",
+        "sha256": "038e2c2f76750c1fbe4566a831fb583cd365b46d5e723bd1593c78e2c61bc93b"
+      },
+      {
+        "id": "0/272/-314",
+        "sha256": "996438481eda45e98238de9e6db039be4d22401cd176547422c38314d4e6d796"
+      },
+      {
+        "id": "0/272/-315",
+        "sha256": "4d9e8b51aec73e32cfd0e2eb241a3132dc524b60bd102c02946e2a1509a92ffb"
+      },
+      {
+        "id": "0/272/-316",
+        "sha256": "08539a61bcfb4b80f1314f360cf8701ca9114fd8c82576809fbac035bbb7e1ca"
+      },
+      {
+        "id": "0/272/-317",
+        "sha256": "eadb00d0da1b6a914c97271d14537560990db7fa44a041a6ac4ede4e4aaaca20"
+      },
+      {
+        "id": "0/272/-318",
+        "sha256": "b2c941dd71a38db7d504a4107a2efa5c50e49c04d9dd1491a4ce7c368efe6e4b"
+      },
+      {
+        "id": "0/272/-319",
+        "sha256": "49395d15292f7b3d9f5ce2b062ce005dbb93aaa6d225c43343386c54d18de95e"
+      },
+      {
+        "id": "0/273/-311",
+        "sha256": "b239104f402f82335cdd5a81c849e6f6aa5d5275685129cbb9392cfbe6263666"
+      },
+      {
+        "id": "0/273/-312",
+        "sha256": "fe0e472399afef6e69f43d2178a89576dd45f1a8249c1ea8dc2c80767fdfcb1d"
+      },
+      {
+        "id": "0/273/-313",
+        "sha256": "e976eadc87676d388a35b2a5544541f0cfd183fe36ef8472f7ab5e06cccd1a0d"
+      },
+      {
+        "id": "0/273/-314",
+        "sha256": "1a12e6b72d81f2f1fe3894e8efe67a1c739f1a95cef5ffeb61f24461dc2164d7"
+      },
+      {
+        "id": "0/273/-315",
+        "sha256": "8932dfdb99b4c9803189267372ed7da13c9ffc6d6cab1a5b17e52d2b53d01f3c"
+      },
+      {
+        "id": "0/273/-316",
+        "sha256": "fa2174b3b97f6fcf6cdbcea9db2bee6a6cf867115b2219fc9e97902a7650f129"
+      },
+      {
+        "id": "0/273/-317",
+        "sha256": "08d7529c2152522b3c72e0b43a0d2ded1b559ea14ffcca01b9a27c7b7d0959d5"
+      },
+      {
+        "id": "0/273/-318",
+        "sha256": "e6e16b9ec3a6f0fb8c075d2f214ffcc447856fed1b1abaef6295ac0386b356e5"
+      },
+      {
+        "id": "0/273/-319",
+        "sha256": "96a7835b1f00bd6e5104f514e3eb0bd4768b8116494cf9e8b885c395957063a9"
+      },
+      {
+        "id": "0/274/-311",
+        "sha256": "2821a42f9916d08cff7b1664d41b13bfbbcfb56f3c7231864b0f1c2ab94add20"
+      },
+      {
+        "id": "0/274/-312",
+        "sha256": "26e02039d88cafa5e32d2bf5fdea44db8daef9e351ef48c89d1364f7b6aee0a6"
+      },
+      {
+        "id": "0/274/-313",
+        "sha256": "93baa6f55e8c59aa0ade378a530bbf2f2a4da77351dbb63697a6ea038e581e37"
+      },
+      {
+        "id": "0/274/-314",
+        "sha256": "4ff8553aa40989c947e0d1be84f25ecff3ea56fe2139540add873bf12a7479c9"
+      },
+      {
+        "id": "0/274/-315",
+        "sha256": "4abde082d3d74407877e6a29f669d8917405af7e4bb7e0d76adde82fb6451092"
+      },
+      {
+        "id": "0/274/-316",
+        "sha256": "650f9e0575211a8f95c24ebbf33bef54e7f3ad67cb47109dfa3d40d15a3f3628"
+      },
+      {
+        "id": "0/274/-317",
+        "sha256": "09cd833bdcb3b8a20e12b637dd9277ed98f778d0b674686587d3ea2d8563a30c"
+      },
+      {
+        "id": "0/274/-318",
+        "sha256": "69d47baed011476cbc53fdae379f8ebf1833c1a0b13c79b400e0f29db6a78369"
+      },
+      {
+        "id": "0/274/-319",
+        "sha256": "5c5e8611e8a3d0361d4b57ccbfe3c7df799a5e4117d10557a41c6749a2daaae8"
+      },
+      {
+        "id": "0/275/-311",
+        "sha256": "49c5e3b077888267c7b3690c4c8fd8bcb32056b9129812230a97c23568e63787"
+      },
+      {
+        "id": "0/275/-312",
+        "sha256": "d1f5ab513cb9df814e7e5c2c1b96ee53358efccf7a8ec7582c2447896d1faf5f"
+      },
+      {
+        "id": "0/275/-313",
+        "sha256": "9ed202f7b1e24f8f225bbb4d2f24f3ac772d8a4c1c3e7f662f9c7060c5609ead"
+      },
+      {
+        "id": "0/275/-314",
+        "sha256": "789226d939abdf757c6952d0b6a9d8fd7106f816afce24a9114c6e6eb5ced938"
+      },
+      {
+        "id": "0/275/-315",
+        "sha256": "39ee4db091c942c03b95e6a408efd27913192f1e784cc469c7e812ee978ec6ed"
+      },
+      {
+        "id": "0/275/-316",
+        "sha256": "b43c90825497c1c041563adc207ba71e65fed53f8df6fa998a8176bbb39f3396"
+      },
+      {
+        "id": "0/275/-317",
+        "sha256": "061b5a168cb0848aa4b02166c11194c6e772403df51d47fdabcbe9d23135e367"
+      },
+      {
+        "id": "0/275/-318",
+        "sha256": "8ecbe7071028015f69ea2ad56610032bc3f64560d4843fde18784c688b21514d"
+      },
+      {
+        "id": "0/275/-319",
+        "sha256": "e06f75e10678d4232230b61df018cd89060b827736615e4c11b6d3754d81cdab"
+      }
+    ],
+    "note": "Mosaic of the project's level-0 display JPEGs (lossy) on DGT's native grid; no resampling or reprojection. Pixel (i, j) covers x = X0 + 0.25 j, y = Y1 - 0.25 i; every 4 x 4 block aligns with one 1 m raster cell."
+  }
+}
