@@ -1,4 +1,4 @@
-"""Add the 2025 DGT aerial photo of the 1 km village square to the crown-clustering side-quest package.
+"""Add the 2025 DGT aerial photo of the 1 km village square to the lidar-clustering challenge release.
 
 uv run --with numpy --with pillow python scripts/build-crown-clustering-aerial.py OUT_FOLDER
 Mosaics the project's verified native 0.25 m level-0 JPEG tiles (no new download), crops exactly to the

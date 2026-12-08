@@ -1,5 +1,6 @@
 {
-  "package": "Aldeia da Mata crown-segmentation side quest",
+  "package": "lidar-clustering: individual tree crown segmentation challenge, Aldeia da Mata (Portugal)",
+  "organiser": "lidar-clustering",
   "built": "2026-12-08",
   "datasetVersion": "parish-v1-6c651346-d4efb25b-8966915c",
   "crs": "EPSG:3763",
@@ -67,15 +68,15 @@
   },
   "canopyHash": "6c6513465eb2859035772c5204e727d06b808bd6795e0a6d15061f22eba9ddf3",
   "baselineAlgorithmSha256": "8f153200782d6244e0e3f4d5032b66fd700f32c88441f7a7bddb602a2ae6e6ae",
-  "sourceProvenance": "docs/aldeia-da-mata/data/vegetation-parish-provenance.json in the project repository",
+  "sourceProvenance": "vegetation-parish-provenance.json of the upstream Aldeia da Mata LiDAR processing project (its method and limitations are copied here)",
   "method": "All hierarchy levels from 60 cached DGT source files; classes 3\u20135; heights normalized against existing CAOP2025-masked 0.5 m ground tiles; accepted height 0.1\u201360 m; highest measured return per 1 m cell; no canopy gap filling. Display uses one selected measured return per 1 m horizontal/1 m height voxel with deterministic 1-in-5 voxel sampling. Crowns are segmented globally before 250 m packaging, so no source or display tile seams split a crown. Global uint32 IDs are shared by all tile members and the parish overview. Sparse global segmentation uses the same height-dependent seeds and growing criteria as the village algorithm, with 32-bit labels and a compact priority heap. Radius <=12 m; >=4 occupied canopy cells per retained crown.",
   "ndvi": "Exploratory (NIR-red)/(NIR+red) from 8-bit DGT viewer colours. Reflectance calibration and exact photography dates unverified. Mask zero/saturated channels and sums <20; preserve negative ratios. Crown median uses one valid value per occupied 1 m canopy cell. Missing medians excluded from active filtering. No tree-health interpretation.",
   "limitations": "Estimated crowns may merge or split. Understory trees hidden by a taller canopy may be missed. Boundary flags mark peaks within 12 m of the CAOP boundary. IDs are deterministic for this parish dataset and differ from the earlier village-only IDs.",
   "exportScripts": [
-    "scripts/export-crown-clustering-dataset.cjs",
-    "scripts/build-crown-clustering-package.py",
-    "scripts/build-crown-clustering-aerial.py",
-    "scripts/build-crown-clustering-brief.py"
+    "tools/export-crown-clustering-dataset.cjs",
+    "tools/build-crown-clustering-package.py",
+    "tools/build-crown-clustering-aerial.py",
+    "tools/build-crown-clustering-brief.py"
   ],
   "source": "https://portugal3d.dgterritorio.gov.pt/continente/crato",
   "licence": "CC BY 4.0, Dire\u00e7\u00e3o-Geral do Territ\u00f3rio",

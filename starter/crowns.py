@@ -1,4 +1,4 @@
-"""Small helpers for the Aldeia da Mata crown-segmentation side quest.
+"""Small helpers for the lidar-clustering tree crown segmentation challenge (Aldeia da Mata).
 
 Everything works on 1 m label grids (int32, 0 = no crown) aligned with chm_1m.tif.
 Dependencies: numpy, pillow (see requirements.txt). No GDAL required.

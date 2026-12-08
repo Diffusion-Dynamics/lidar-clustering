@@ -1,4 +1,4 @@
-"""Second step of the crown-clustering side-quest export: GeoTIFF rasters, figures and statistics.
+"""Second step of the lidar-clustering challenge release: GeoTIFF rasters, figures and statistics.
 
 uv run --with numpy --with pillow --with matplotlib python scripts/build-crown-clustering-package.py OUT_FOLDER
 Run scripts/export-crown-clustering-dataset.cjs OUT_FOLDER first; it leaves raw grids in OUT_FOLDER/.work.

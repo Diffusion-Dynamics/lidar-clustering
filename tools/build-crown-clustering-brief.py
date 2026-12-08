@@ -1,4 +1,4 @@
-"""Third step of the crown-clustering side-quest export: provenance, checksums and the PDF brief.
+"""Final step of the lidar-clustering challenge release: provenance, checksums and the PDF challenge brief.
 
 uv run --with numpy --with matplotlib --with reportlab python scripts/build-crown-clustering-brief.py OUT_FOLDER
 """
@@ -29,13 +29,13 @@ def sha(p):
         for b in iter(lambda: f.read(1 << 22), b''): h.update(b)
     return h.hexdigest()
 provenance = {
-    'package': 'Aldeia da Mata crown-segmentation side quest', 'built': TODAY.isoformat(), 'datasetVersion': summary['version'],
+    'package': 'lidar-clustering: individual tree crown segmentation challenge, Aldeia da Mata (Portugal)', 'organiser': 'lidar-clustering', 'built': TODAY.isoformat(), 'datasetVersion': summary['version'],
     'crs': 'EPSG:3763', 'gridBounds': summary['bounds'], 'gridSize': [summary['width'], summary['height']], 'cellSizeMetres': 1,
     'villageSubsetBounds': summary['villageBounds'], 'rows': summary['rows'], 'statistics': st,
     'canopyHash': prov_src['canopyHash'], 'baselineAlgorithmSha256': prov_src['algorithmHash'],
-    'sourceProvenance': 'docs/aldeia-da-mata/data/vegetation-parish-provenance.json in the project repository',
+    'sourceProvenance': 'vegetation-parish-provenance.json of the upstream Aldeia da Mata LiDAR processing project (its method and limitations are copied here)',
     'method': prov_src['method'], 'ndvi': prov_src['ndvi'], 'limitations': prov_src['limitations'],
-    'exportScripts': ['scripts/export-crown-clustering-dataset.cjs', 'scripts/build-crown-clustering-package.py', 'scripts/build-crown-clustering-aerial.py', 'scripts/build-crown-clustering-brief.py'],
+    'exportScripts': ['tools/export-crown-clustering-dataset.cjs', 'tools/build-crown-clustering-package.py', 'tools/build-crown-clustering-aerial.py', 'tools/build-crown-clustering-brief.py'],
     'source': prov_src['source'], 'licence': prov_src['licence'],
     'villageAerial2025': json.loads((work / 'aerial.json').read_text()) if (work / 'aerial.json').exists() else None,
 }
@@ -78,7 +78,7 @@ def bullets(items, style=body):
 
 def page(canvas, doc):
     canvas.saveState(); canvas.setFont('DV', 7.5); canvas.setFillColor(MUTED)
-    canvas.drawString(18 * mm, 10 * mm, 'Aldeia da Mata crown-segmentation side quest  ·  dataset ' + summary['version'])
+    canvas.drawString(18 * mm, 10 * mm, 'lidar-clustering  ·  tree crown segmentation challenge  ·  dataset ' + summary['version'])
     canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, str(doc.page)); canvas.restoreState()
 
 unl_tall = st['unlabelledAbove2m']; tall_total = st['labelledCells'] + unl_tall
@@ -87,30 +87,31 @@ q = st['heightQuantiles']; qa = st['areaQuantiles']
 s = []
 
 # ---- 1. Cover / summary
-s += [P('Crown segmentation side quest', title),
-      P('Experiment brief and dataset for testing better tree-crown clustering on the Aldeia da Mata LiDAR canopy', sub),
-      P(f'Prepared {TODAY.day} December {TODAY.year}  ·  Parish: Aldeia da Mata (Crato), CAOP2025, 37.28 km²  ·  CRS: EPSG:3763', small), Spacer(1, 8)]
-s += [P('The goal', h2),
-      P('The project currently splits the parish canopy into <b>250,323 candidate tree crowns</b> with a hand-tuned seeded region-growing algorithm. '
-        'Those crowns feed tree counts, crown selection, the NDVI-proxy filter and the drawn-plot land reports in our viewer. They have '
-        'never been checked against real trees. This side quest has two aims: <b>measure how good the crowns are</b>, and <b>find an algorithm that does better</b> '
-        'at a cost we can still run over the whole parish.'),
-      P('What you get', h2),
+s += [P('lidar-clustering', title),
+      P('Individual tree crown segmentation challenge on public airborne LiDAR: Aldeia da Mata parish, Portugal', sub),
+      P(f'Challenge brief  ·  {TODAY.day} December {TODAY.year}  ·  Organiser: lidar-clustering  ·  CAOP2025 parish, 37.28 km²  ·  EPSG:3763  ·  Code MIT, data CC BY 4.0', small), Spacer(1, 8)]
+s += [P('The challenge', h2),
+      P('lidar-clustering developed this challenge internally to test the state of the art on one specific problem: delineating individual tree crowns from '
+        'Portugal\'s national 2024 airborne LiDAR in a Mediterranean landscape. The landscape includes open montado and olive groves, dense plantations and village gardens. '
+        'Our baseline splits the parish canopy into <b>250,323 candidate crowns</b> with seeded region growing. Those crowns drive tree counts and plot reports in an interactive '
+        'web viewer, but they have never been checked against real trees. The challenge asks two questions: <b>how good are the baseline crowns</b>, and <b>can any current method do better</b> '
+        'at a cost that still scales to the whole parish? The problem, data, scoring code and results are published openly.'),
+      P('What the challenge provides', h2),
       bullets(['Every occupied 1 m canopy cell of the parish, about 14.6 M rows, as CSV and as GeoTIFF rasters (height model, baseline crown labels, NDVI proxy).',
                'The 250,323 baseline crowns with treetop, height, area and quality flags.',
                'A 7.3 M-point 3D vegetation sample for exploring point-based methods.',
                'A 1 km village subset for fast iteration, the parish boundary, provenance and checksums.',
-               'A small Python starter kit: loaders, crown matching, split/merge, ARI and coverage metrics, spatial train/test blocks and three example algorithms.']),
-      P('<b>The one thing to keep in mind:</b> nothing in this package has been checked against real trees yet. Comparing a new method with the baseline only measures '
-        '<i>agreement</i>. A small, carefully made set of reference crowns is therefore the first real deliverable (idea A in Section 6).', callout)]
-s += [fig('parish.png', 128, 'Figure 1. Maximum canopy height in 10 m blocks across the parish. Dense stands in the north-west, east and south contrast with open, '
+               'A Python starter kit: loaders, crown matching, split/merge, ARI and coverage metrics, spatial train/test blocks, three example algorithms and the official scorer (evaluate.py).']),
+      P('<b>Phase 1 comes first:</b> no crowns in this dataset have been checked against real trees yet. Until the reference crowns exist, comparing a method with the baseline only measures '
+        '<i>agreement</i>. Building a careful, stratified reference set is therefore Phase 1 of the challenge (Section 7). Every later score depends on it.', callout)]
+s += [fig('parish.png', 100, 'Figure 1. Maximum canopy height in 10 m blocks across the parish. Dense stands in the north-west, east and south contrast with open, '
           'scattered-tree land in the centre. The orange square is the 1 km village subset.')]
 s.append(PageBreak())
 
 # ---- 2. Data
 s += [P('1. The dataset', h1),
       P('Source: DGT public airborne-LiDAR viewer data. That is 60 source files covering the parish, all hierarchy levels, 1,083,339,788 returns. The source file names carry 2024 survey months, such as 04-2024. '
-        'Vegetation returns (classes 3–5) were normalised against the project\'s 0.5 m bare-earth model. Returns between 0.1 and 60 m above supported ground were kept '
+        'Vegetation returns (classes 3–5) were normalised against a 0.5 m bare-earth model built from the same survey\'s ground returns. Returns between 0.1 and 60 m above supported ground were kept '
         '(165,576,602). The <b>highest return in each 1 m cell</b> forms the canopy surface, with no gap filling. This is the exact input the baseline segmented.'),
       table([['File', 'Size', 'Use'],
              ['data/canopy_cells.csv', '14,623,653 rows · 768 MB', 'Segmentation input, one row per occupied 1 m cell, with baseline label.'],
@@ -172,15 +173,18 @@ s += [P('3. Where we think it is weak', h1),
                '<b>No uncertainty.</b> Each crown is all or nothing, with no confidence score and no record of how stable it is when parameters change.'])]
 
 # ---- 5. Evaluation
-s += [P('4. How to judge "better"', h1),
-      P('Every result should be reported with the same metrics, so methods stay comparable. The starter kit implements them in <font name="DVM" size="8.5">starter/crowns.py</font>:'),
+s += [P('4. Evaluation', h1),
+      P('All results are scored with the same code, so methods stay comparable. The official scorer, <font name="DVM" size="8.5">starter/evaluate.py</font>, takes a crown-label GeoTIFF, '
+        'the reference crowns and the evaluation plots. It scores each plot on the prediction grid: a cell belongs to a polygon when its centre is inside it, and a predicted crown counts only if at least half of it lies in the plot. '
+        'Crowns are matched one to one at IoU ≥ 0.5, and counts are pooled per stratum and split. <b>The primary score is F1 on the test plots</b>, reported overall and per stratum. '
+        'The metrics are implemented in <font name="DVM" size="8.5">starter/crowns.py</font>:'),
       table([['Metric', 'What it says'],
              ['Matched crowns (IoU ≥ 0.5)', 'One-to-one matches between predicted and reference crowns. Gives precision, recall and F1, plus the mean IoU of the matches.'],
              ['Split / merged counts', 'Reference crowns broken into several predictions (over-segmentation) and predictions that swallow several reference crowns (under-segmentation).'],
              ['ARI on shared cells', 'Whether the cells both maps call crown are grouped the same way.'],
              ['Coverage ≥ 2 m', 'Share of canopy cells at or above 2 m that belong to any crown.'],
              ['Height and area error', 'For matched crowns: predicted versus reference height and area.'],
-             ['Runtime and memory', 'The method must still run on 14.6 M cells (Section 7).']], [48, 126]),
+             ['Runtime and memory', 'A Phase 3 method must run on the whole parish (Section 7).']], [48, 126]),
       Spacer(1, 6),
       bullets(['<b>Reference crowns are the ground truth. The baseline is not.</b> Report agreement with the baseline only as a diagnostic.',
                '<b>Split by space.</b> Use whole 250 m blocks for tuning and separate blocks for testing (<font name="DVM" size="8.5">spatial_blocks()</font>). Neighbouring cells are strongly correlated.',
@@ -205,43 +209,47 @@ s += [P('5. A first run with the starter kit', h1),
       fig('aerial-closeup.jpg', 165, 'Figure 6. The same 200 m window in the 2025 DGT aerial photo (0.25 m), without and with the baseline crown outlines. The outlines sit on the visible trees, including the row of young trees in the central yard. Shrubs and low garden vegetation are left out. The LiDAR is from 2024, the photo from April–July 2025.')]
 
 # ---- 7. Ideas
-s += [P('6. Ideas to kick off', h1),
-      P('These are ordered roughly by how much each one unlocks. The first is a prerequisite for claiming any improvement.')]
+s += [P('6. Directions to explore', h1),
+      P('These are ordered roughly by how much each one unlocks. A is Phase 1 of the challenge, and every claimed improvement depends on it.')]
 ideas = [
-    ('A. Build a small reference set (start here)', 'Pick about 20 plots of 50 × 50 m, stratified across open/scattered land, dense stands, village gardens and the boundary. Outline every crown on the 0.25 m 2025 DGT aerial photo, checking against the height model. For the village square, <font name="DVM" size="8.5">aerial_2025_rgb_0.25m.tif</font> is included and lines up with the 1 m rasters, so any GIS tool (e.g. QGIS) can display both and save outlines as GeoJSON in EPSG:3763. Photos for other plots can be supplied on request. '
+    ('A. Build the reference set (Phase 1)', 'Pick 20 or more plots of 50 × 50 m, stratified across open/scattered land, dense stands, village gardens and the boundary. Outline every crown on the 0.25 m 2025 DGT aerial photo, checking against the height model. For the village square, <font name="DVM" size="8.5">aerial_2025_rgb_0.25m.tif</font> is included and lines up with the 1 m rasters, so any GIS tool (e.g. QGIS) can display both and save outlines as GeoJSON in EPSG:3763. Photos for plots elsewhere in the parish can be supplied on request. Commit the plots and their dev/test split before tuning any method. '
      'Have two people annotate the same plots independently, so their disagreement sets a realistic ceiling. Visit a handful in the field if possible. The LiDAR (2024) and the photos (2025) are a year apart, so record trees that changed.'),
     ('B. Sweep the classic CHM methods', 'Variable-window local maxima (Popescu & Wynne 2004), marker-controlled watershed, Dalponte & Coomes (2016) and Silva et al. (2016) region growing, all available in the R package lidR. '
      'Sweep smoothing, minimum peak height and window size per landscape type, and plot F1 against each parameter to see how sensitive it is.'),
     ('C. Use different parameters for each landscape', 'Classify each 50–100 m block by canopy cover and height texture, then apply different seed spacing and smoothing in each. This may beat any single global setting, and it is cheap to run.'),
     ('D. Recover low and small trees', 'Investigate the 1.25 M unassigned cells at or above 2 m. Test lower peak thresholds together with shape filters (compactness, NDVI proxy) so that shrubs and hedges do not flood the result.'),
     ('E. Use the NDVI proxy and aerial colour as evidence', 'Reject outlines that have straight edges or low NDVI (likely walls, hedges or roofs). Use a change in colour or texture between neighbouring crowns as an extra cue for where to split them.'),
-    ('F. 3D point-based methods', 'Li et al. (2012) point-cloud segmentation, mean-shift / AMS3D, or HDBSCAN on (x, y, scaled z). Prototype them on points_sample.csv. If they look promising, we will regenerate the full normalised point cloud for the test plots.'),
+    ('F. 3D point-based methods', 'Li et al. (2012) point-cloud segmentation, mean-shift / AMS3D, or HDBSCAN on (x, y, scaled z). Prototype them on points_sample.csv. If they look promising, the full normalised point cloud can be regenerated for the test plots.'),
     ('G. Learned and independent detectors', 'Use DeepForest (Weinstein et al.), an RGB tree-crown detector trained on aerial photos, on the 2025 aerial tiles as a second opinion that does not depend on LiDAR. Once the reference set exists, train a small instance-segmentation model on height model + NDVI + RGB using the spatial blocks.'),
-    ('H. Confidence per crown', 'Re-run a method under small parameter changes and score each crown by how often it reappears. That gives the viewer a per-crown confidence it does not have today.'),
+    ('H. Confidence per crown', 'Re-run a method under small parameter changes and score each crown by how often it reappears. That gives each crown a confidence score, which no current output has.'),
 ]
 for t_, d in ideas:
     s.append(KeepTogether([P(t_, h2), P(d)]))
 s.append(PageBreak())
 
 # ---- 8. Plan, constraints
-s += [P('7. Suggested plan and constraints', h1),
-      table([['When', 'Milestone', 'Output'],
-             ['Week 1', 'Load the data, run the starter, reproduce the baseline numbers, read the method.', 'Short note: first impressions and failure modes.'],
-             ['Weeks 2–3', 'Reference plots (idea A) with two annotators.', 'Reference crown polygons + agreement between annotators.'],
-             ['Weeks 3–5', 'Score the baseline against the reference set, then run ideas B–E (F–G optional).', 'Results table per landscape type, with sensitivity plots.'],
-             ['Week 6', 'Recommendation and parameters, or a prototype.', 'A method we can port into the pipeline.']], [20, 86, 68]),
-      Spacer(1, 8), P('For a method to come back into the project it must:', h2),
-      bullets(['Run over the whole parish (14.6 M cells, 10,552 × 8,384 grid) in minutes on a laptop with no more than about 4 GB of memory. The pipeline is Node.js, so either port the method or document an equivalent Python step.',
+s += [P('7. Phases, rules and submissions', h1),
+      table([['Phase', 'Work', 'Output'],
+             ['1. Reference crowns', 'Choose stratified plots and fix the dev/test split first. Draw every crown on the aerial photo and height model, with two annotators where possible.', 'reference/plots.geojson, reference_crowns.geojson, PROTOCOL.md, agreement between annotators'],
+             ['2. Methods', 'Score the baseline, then state-of-the-art methods (directions B–G). Tune on dev plots only.', 'One submissions/&lt;name&gt;/ folder per method, with test scores per stratum'],
+             ['3. Parish scale', 'Run the best method over the whole parish within the constraints below.', 'Parish label raster, runtime and memory report']], [30, 86, 58]),
+      Spacer(1, 8), P('Rules', h2),
+      bullets(['Test plots are scored once per final method. They are never used to tune, select or train.',
+               'Split any training data by space, never by random cell or crown.',
+               'Publish the code and parameters. The result must be reproducible from the repository data.']),
+      P('Phase 3 constraints', h2),
+      bullets(['Run over the whole parish (14.6 M cells, 10,552 × 8,384 grid) in minutes on a laptop with no more than about 4 GB of memory.',
                'Be <b>deterministic</b>: the same input always gives the same crowns, independent of tile or processing order.',
                'Produce one global ID per crown, below 2<super>24</super> (so it is exact as a WebGL float), with crowns intact across 250 m tile seams.',
-               'Keep the per-crown fields we already publish: treetop, height, area, flags and median NDVI proxy.']),
-      Spacer(1, 6), P('Hand-back format', h2),
-      P('A label GeoTIFF on the same grid (int32, 0 = none) or a CSV of <font name="DVM" size="8.5">cell_col, cell_row, crown_id</font>, together with the code, parameters, metric tables and the reference polygons (GeoJSON, EPSG:3763).'),
+               'Report the per-crown fields the baseline publishes: treetop, height, area, flags and median NDVI proxy.']),
+      Spacer(1, 6), P('Submission format', h2),
+      P('An int32 crown-label GeoTIFF on the data grid (0 = none), scored with <font name="DVM" size="8.5">evaluate.py --split test</font>. Each method gets a <font name="DVM" size="8.5">submissions/&lt;name&gt;/</font> folder with a README '
+        '(method, parameters, authors, failure cases), the score JSON files, runtime and memory, and code that reproduces the prediction. Results are added to the table in the repository README.'),
       P('Limits and licence', h2),
       bullets(['These are LiDAR-derived candidate crowns, not a verified tree inventory. Species and tree condition are not inferred. Avoid area or carbon claims until reference results exist.',
                'The NDVI proxy is an exploratory colour ratio with no calibration. It does not indicate tree health.',
                'The exact acquisition dates within the parish are unverified, and the 2025 aerial photos postdate the LiDAR.',
-               'Source data: Direção-Geral do Território (DGT), CC BY 4.0. Credit: “Informação geográfica cedida pela Direção-Geral do Território”, with a note that the data has been processed. Cite the dataset version shown in the footer.'], small),
+               'Source data: Direção-Geral do Território (DGT), CC BY 4.0. Credit: “Informação geográfica cedida pela Direção-Geral do Território”, with a note that the data has been processed. Challenge code (starter kit, scorer, baseline) is MIT-licensed. Cite the dataset version shown in the footer.'], small),
       Spacer(1, 6), P('References', h2),
       P('Popescu, S. C. &amp; Wynne, R. H. (2004). Seeing the trees in the forest: using lidar and multispectral data fusion with local filtering and variable window size for estimating tree height. <i>Photogrammetric Engineering &amp; Remote Sensing</i> 70(5).<br/>'
         'Dalponte, M. &amp; Coomes, D. A. (2016). Tree-centric mapping of forest carbon density from airborne laser scanning and hyperspectral data. <i>Methods in Ecology and Evolution</i> 7(10).<br/>'
@@ -250,8 +258,8 @@ s += [P('7. Suggested plan and constraints', h1),
         'Weinstein, B. G. et al. (2020). DeepForest: a Python package for RGB deep learning tree crown delineation. <i>Methods in Ecology and Evolution</i> 11(12).<br/>'
         'Roussel, J.-R. et al. lidR: airborne LiDAR data manipulation and visualization for forestry applications, and <i>The lidR handbook</i>, chapter on individual tree detection and segmentation: r-lidar.github.io/lidRbook/itd.html', small)]
 
-doc = SimpleDocTemplate(str(out / 'crown-clustering-brief.pdf'), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=18 * mm,
-                        title='Crown segmentation side quest — Aldeia da Mata', author='Aldeia da Mata LiDAR project', subject='Experiment brief and dataset guide')
+doc = SimpleDocTemplate(str(out / 'challenge-brief.pdf'), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=18 * mm,
+                        title='lidar-clustering: tree crown segmentation challenge (Aldeia da Mata)', author='lidar-clustering', subject='Challenge brief and dataset guide')
 doc.build(s, onFirstPage=page, onLaterPages=page)
 
 # ---- checksums of every delivered file
