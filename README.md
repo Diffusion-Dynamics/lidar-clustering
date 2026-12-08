@@ -1,13 +1,41 @@
-# lidar-clustering
+<p align="center">
+  <a href="https://diffusiondynamics.ai/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/dd-logo-white.png">
+      <img src="assets/dd-logo-black.png" alt="Diffusion Dynamics" width="108">
+    </picture>
+  </a>
+</p>
 
-**An individual tree crown segmentation challenge on public airborne LiDAR: Aldeia da Mata parish, Portugal**
+<h1 align="center">lidar-clustering</h1>
 
-lidar-clustering developed this challenge internally to test the state of the art on one specific problem.
+<p align="center">
+  <b>Individual tree crown segmentation challenge on public airborne LiDAR</b><br>
+  Aldeia da Mata parish, Portugal · by <a href="https://diffusiondynamics.ai/">Diffusion Dynamics</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Diffusion-Dynamics/lidar-clustering/actions/workflows/tests.yml"><img src="https://github.com/Diffusion-Dynamics/lidar-clustering/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/Diffusion-Dynamics/lidar-clustering/releases"><img src="https://img.shields.io/github/v/release/Diffusion-Dynamics/lidar-clustering?label=data%20release&color=orange" alt="Data release"></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-blue.svg" alt="Python 3.10+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Code-MIT-green.svg" alt="Code licence: MIT"></a>
+  <a href="#licence-and-credit"><img src="https://img.shields.io/badge/Data-CC%20BY%204.0-lightgrey.svg" alt="Data licence: CC BY 4.0"></a>
+  <a href="#challenge-phases"><img src="https://img.shields.io/badge/Status-Phase%201%20open-yellow.svg" alt="Status: Phase 1 open"></a>
+  <img src="https://img.shields.io/badge/CRS-EPSG%3A3763-informational.svg" alt="CRS EPSG:3763">
+</p>
+
+<p align="center">
+  <img src="assets/aerial-closeup.jpg" alt="2025 aerial photo of a 200 m village window, without and with the baseline LiDAR crown outlines" width="860">
+  <br><sub>A 200 m window of the village subset: 2025 DGT aerial photo (0.25 m), without and with the baseline LiDAR crown outlines.</sub>
+</p>
+
+[Diffusion Dynamics](https://diffusiondynamics.ai/) developed this challenge internally to test the state of the art on one specific problem.
 **How well can current methods delineate individual tree crowns from Portugal's national 2024 airborne LiDAR in a Mediterranean landscape? And can any of them beat our baseline across a whole parish?**
 The problem, data, scoring and results are published openly so that the methods and their limits can be checked and reused.
 
 | | |
 |---|---|
+| Organiser | [Diffusion Dynamics](https://diffusiondynamics.ai/) |
 | Study area | Aldeia da Mata, Crato, Portugal. Official CAOP2025 parish boundary, 37.28 km² |
 | Input | 14.6 M occupied 1 m canopy cells (canopy height model), a 7.3 M-point 3D sample, and a 0.25 m aerial photo of a 1 km subset |
 | Baseline | 250,323 crowns from seeded region growing ([details](#baseline)) |
@@ -31,6 +59,11 @@ The input is the kind of data a national mapping agency gives away: on average a
 A 3 m olive crown covers only about 7 cells.
 In the baseline, 75% of crowns touch another crown, and it leaves 1.25 M canopy cells of 2 m or more without a crown.
 Nobody yet knows how good it, or anything else, is here.
+
+<p align="center">
+  <img src="assets/parish-canopy.png" alt="Maximum canopy height across the parish" width="640">
+  <br><sub>Maximum canopy height in 10 m blocks across the parish. Dense stands in the north-west, east and south; open scattered-tree land in the centre. The orange square is the 1 km village subset.</sub>
+</p>
 
 ## Challenge phases
 
@@ -97,14 +130,14 @@ Scored on the `test` plots once Phase 1 is complete.
 
 | Method | Submitted by | Test F1 | Precision | Recall | Mean IoU | Runtime (parish) | Code |
 |---|---|---|---|---|---|---|---|
-| Baseline: seeded region growing | lidar-clustering | pending reference set | | | | ~25 s | [`baseline/`](baseline/) |
+| Baseline: seeded region growing | Diffusion Dynamics | pending reference set | | | | ~25 s | [`baseline/`](baseline/) |
 
 Submissions go in `submissions/<name>/`, as described in [submissions/README.md](submissions/README.md).
 
 ## Quick start
 
 ```
-git clone <this repository> && cd clustering-lidar
+git clone https://github.com/Diffusion-Dynamics/lidar-clustering.git && cd lidar-clustering
 # download the data release (see "Getting the data") into this folder, then:
 shasum -a 256 -c SHA256SUMS
 cd starter && python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
@@ -116,8 +149,8 @@ python test_evaluate.py                              # scorer self-test
 
 ## Getting the data
 
-Git does not store the large data files (CSV, GeoTIFF, JPEG). They are published as the release asset **`lidar-clustering-data-v1.zip`** (about 530 MB).
-Unzip it into the repository root and run `shasum -a 256 -c SHA256SUMS`. Git tracks the code, the brief, the parish boundary, `provenance.json` and `SHA256SUMS`.
+Git does not store the large data files (CSV, GeoTIFF, JPEG). They are published as the release asset **`lidar-clustering-data-v1.zip`** (about 530 MB) on the [Releases page](https://github.com/Diffusion-Dynamics/lidar-clustering/releases).
+Unzip it into the repository root and run `shasum -a 256 -c SHA256SUMS`. `SHA256SUMS` covers the data files only, and the same file ships in Git and in the zip. Git tracks the code, the brief, the parish boundary, `provenance.json` and `SHA256SUMS`.
 
 Dataset version: `parish-v1-6c651346-d4efb25b-8966915c`.
 
@@ -151,7 +184,7 @@ The point density would support a 0.5 m canopy grid. A 3 m crown covers only abo
 | `subset-village-1km/` | 1000 × 1000 px | The same six data files clipped to the 1 km village square `[34250, −40750, 35250, −39750]`. Use it to iterate quickly. |
 | `subset-village-1km/aerial_2025_rgb_0.25m.tif` | 4000 × 4000 px | 2025 DGT aerial photo (RGB, 0.25 m) of the village square. Each 4 × 4 pixel block aligns with one 1 m cell. Use it to draw reference crowns. |
 | `subset-village-1km/aerial_2025_with_baseline_crowns.jpg` (+ `.jgw`) | 4000 × 4000 px | The same photo with the baseline crown outlines drawn in red, as a review aid. |
-| `provenance.json`, `SHA256SUMS` | | Lineage, counts and checksums. |
+| `provenance.json`, `SHA256SUMS` | | Lineage and counts, and checksums of the data files. |
 
 The CSV files and the GeoTIFFs hold the same information. For the full parish, use the GeoTIFFs: they load in seconds.
 
@@ -225,6 +258,8 @@ Section 2 of the brief gives the full rules and figures.
 | `baseline/` | The baseline algorithm and how to run it. |
 | `reference/` | Phase 1 output: plots, reference crowns, protocol. |
 | `submissions/` | Phase 2 and 3 methods and scores. |
+| `assets/` | Logo and README figures. |
+| `.github/workflows/` | CI: the scorer self-tests run on every push. |
 | `tools/` | The scripts that built the data release from the upstream processing project. Kept for provenance; they do not run on their own here. |
 
 ## Licence and credit
@@ -234,7 +269,8 @@ Section 2 of the brief gives the full rules and figures.
 - **Derived data** in this repository (canopy grid, baseline crowns, rasters): CC BY 4.0. Cite as below.
 
 ```
-lidar-clustering (2026). Individual tree crown segmentation challenge: Aldeia da Mata, Portugal.
+Diffusion Dynamics (2026). lidar-clustering: individual tree crown segmentation challenge, Aldeia da Mata, Portugal.
+https://github.com/Diffusion-Dynamics/lidar-clustering.
 Dataset version parish-v1-6c651346-d4efb25b-8966915c. Source data © Direção-Geral do Território, CC BY 4.0.
 ```
 
