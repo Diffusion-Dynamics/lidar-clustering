@@ -114,3 +114,18 @@ def test_removes_small_fragments_below_min_area():
     assert labels[10, 10] == 0
     assert labels[22, 22] > 0
     assert int(labels.max()) == 1
+
+
+def test_nodata_surround_does_not_corrupt_crown():
+    crown = _gaussian_crown((32, 32), (16.0, 16.0), peak_height=10.0, radius=3.5)
+    chm = np.where(crown >= 2.0, crown, np.float32(NODATA)).astype(np.float32)
+    chm_copy = chm.copy()
+
+    labels = segment(chm)
+
+    assert np.array_equal(chm, chm_copy), "segment must not mutate input chm"
+    assert labels.dtype == np.int32
+    assert np.array_equal(labels, validate_labels(labels, chm.shape))
+    assert int(labels.max()) == 1
+    assert labels[16, 16] == 1
+    assert labels[0, 0] == 0
