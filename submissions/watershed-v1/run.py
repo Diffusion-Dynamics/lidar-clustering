@@ -49,9 +49,9 @@ def segment(chm: np.ndarray, ndvi: np.ndarray | None = None) -> np.ndarray:
         exclude_border=False,
     )
     if len(peaks) == 0:
-        return np.zeros(chm.shape, dtype=np.int32)
+        return np.zeros(height.shape, dtype=np.int32)
 
-    markers = np.zeros(chm.shape, dtype=np.int32)
+    markers = np.zeros(height.shape, dtype=np.int32)
     markers[peaks[:, 0], peaks[:, 1]] = np.arange(1, len(peaks) + 1, dtype=np.int32)
 
     labels = watershed(-smooth, markers, mask=mask)
