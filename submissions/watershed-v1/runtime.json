@@ -1,0 +1,12 @@
+{
+  "method": "watershed-v1",
+  "source": "submissions/watershed-v1/run.py",
+  "dataset": "subset-village-1km",
+  "grid_shape": [
+    1000,
+    1000
+  ],
+  "crowns": 4021,
+  "wall_time_s": 0.485,
+  "peak_python_memory_mb": 47.81
+}
